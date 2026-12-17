@@ -31,7 +31,8 @@ struct HistoryEntry: Identifiable, Codable, Equatable {
         self.body = body
     }
 
-    // Archives written before the body field existed decode cleanly.
+    // Archives written before the body field existed decode cleanly: the
+    // raw message text is recovered from the old "sender — message" detail.
     init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         id = try container.decode(UUID.self, forKey: .id)
@@ -39,7 +40,18 @@ struct HistoryEntry: Identifiable, Codable, Equatable {
         kind = try container.decode(Kind.self, forKey: .kind)
         title = try container.decode(String.self, forKey: .title)
         detail = try container.decode(String.self, forKey: .detail)
-        body = try container.decodeIfPresent(String.self, forKey: .body) ?? ""
+        if let decodedBody = try container.decodeIfPresent(String.self, forKey: .body) {
+            body = decodedBody
+        } else if kind == .sms {
+            body = Self.legacyBody(fromDetail: detail)
+        } else {
+            body = ""
+        }
+    }
+
+    private static func legacyBody(fromDetail detail: String) -> String {
+        guard let separator = detail.range(of: " — ") else { return detail }
+        return String(detail[separator.upperBound...])
     }
 }
 
@@ -60,7 +72,7 @@ extension HistoryEntry.Kind {
 /// Application Support, newest first, capped at [maxEntries].
 ///
 /// The switch pauses recording only; stored entries stay browsable and are
-/// erased with the Clear button.
+/// erased with the Clear button. The archive is readable only by the user.
 final class HistoryStore: ObservableObject {
     static let maxEntries = 200
 
@@ -70,15 +82,17 @@ final class HistoryStore: ObservableObject {
     @Published var isEnabled: Bool {
         didSet {
             guard oldValue != isEnabled else { return }
-            UserDefaults.standard.set(isEnabled, forKey: Self.enabledDefaultsKey)
+            defaults.set(isEnabled, forKey: Self.enabledDefaultsKey)
         }
     }
 
+    private let defaults: UserDefaults
     private let archiveURL: URL
     private let writeQueue = DispatchQueue(label: "callbridge.history", qos: .utility)
 
     init(defaults: UserDefaults = .standard) {
-        isEnabled = defaults.object(forKey: Self.enabledDefaultsKey) as? Bool ?? true
+        self.defaults = defaults
+        isEnabled = defaults.object(forKey: Self.enabledDefaultsKey) as? Bool ?? false
         archiveURL = Self.archiveURL()
         entries = Self.loadArchive(from: archiveURL)
     }
@@ -98,7 +112,15 @@ final class HistoryStore: ObservableObject {
     /// Erases every stored entry, on disk and in memory.
     func clear() {
         entries = []
-        removeArchive()
+        let url = archiveURL
+        writeQueue.sync {
+            try? FileManager.default.removeItem(at: url)
+        }
+    }
+
+    /// Waits for all pending archive writes to finish (called before quit).
+    func flush() {
+        writeQueue.sync {}
     }
 
     private func persistSnapshot() {
@@ -109,16 +131,21 @@ final class HistoryStore: ObservableObject {
                 let encoder = JSONEncoder()
                 encoder.dateEncodingStrategy = .iso8601
                 try encoder.encode(snapshot).write(to: url, options: .atomic)
+                try FileManager.default.setAttributes(
+                    [.posixPermissions: 0o600],
+                    ofItemAtPath: url.path
+                )
             } catch {
                 appLog("History save failed: \(error.localizedDescription)")
             }
         }
     }
 
-    private func removeArchive() {
-        let url = archiveURL
-        writeQueue.async {
-            try? FileManager.default.removeItem(at: url)
+    private struct LossyEntry: Decodable {
+        let entry: HistoryEntry?
+
+        init(from decoder: Decoder) throws {
+            entry = try? HistoryEntry(from: decoder)
         }
     }
 
@@ -126,14 +153,35 @@ final class HistoryStore: ObservableObject {
         guard let data = try? Data(contentsOf: url) else { return [] }
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .iso8601
-        return (try? decoder.decode([HistoryEntry].self, from: data)) ?? []
+        if let entries = try? decoder.decode([HistoryEntry].self, from: data) {
+            return entries
+        }
+        // Keep readable entries instead of discarding the whole archive when
+        // a single entry is malformed.
+        guard let lossy = try? decoder.decode([LossyEntry].self, from: data) else {
+            appLog("History archive could not be read")
+            return []
+        }
+        let entries = lossy.compactMap(\.entry)
+        if entries.count < lossy.count {
+            appLog("History archive skipped \(lossy.count - entries.count) unreadable entries")
+        }
+        return entries
     }
 
     private static func archiveURL() -> URL {
         let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
             ?? FileManager.default.temporaryDirectory
         let directory = support.appendingPathComponent("CallBridge", isDirectory: true)
-        try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        try? FileManager.default.createDirectory(
+            at: directory,
+            withIntermediateDirectories: true,
+            attributes: [.posixPermissions: 0o700]
+        )
+        try? FileManager.default.setAttributes(
+            [.posixPermissions: 0o700],
+            ofItemAtPath: directory.path
+        )
         return directory.appendingPathComponent("history.json")
     }
 

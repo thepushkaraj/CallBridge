@@ -135,6 +135,7 @@ struct AppView: View {
                     .truncationMode(.middle)
             }
             Spacer(minLength: 8)
+            statusView
             historyButton
         }
     }
@@ -159,6 +160,26 @@ struct AppView: View {
     private var subtitle: String {
         if state.selectedIP.isEmpty { return "No network connection" }
         return "\(state.selectedIP)  ·  port \(state.port)"
+    }
+
+    private var statusView: some View {
+        let (dot, label): (Color, String) = {
+            switch state.serverState {
+            case .listening:
+                return (Theme.accent, "Ready")
+            case .starting:
+                return (Color.secondary, "Starting…")
+            case .failed:
+                return (Color(nsColor: .systemRed), "Not listening")
+            }
+        }()
+        return HStack(spacing: 6) {
+            Circle().fill(dot).frame(width: 7, height: 7)
+            Text(label)
+                .font(.system(size: 12, weight: .medium))
+                .foregroundStyle(.secondary)
+        }
+        .fixedSize()
     }
 
     // MARK: Actions
@@ -450,8 +471,8 @@ struct LastEventRow: View {
 
 // MARK: - History page
 // Everything the app has received, newest first, local to this Mac. The
-// switch in the top bar is the opt-out; turning it off erases the archive
-// at once.
+// switch controls whether new notifications are saved; stored entries stay
+// until they are erased with Clear.
 
 private struct HistoryPage: View {
     @EnvironmentObject private var history: HistoryStore
@@ -475,14 +496,16 @@ private struct HistoryPage: View {
 
                 Toggle("Save history", isOn: $history.isEnabled)
                     .toggleStyle(.switch)
-                    .controlSize(.mini)
-                    .labelsHidden()
-                    .accessibilityLabel("Save notification history")
+                    .controlSize(.small)
+                    .font(.callout)
+                    .help("Turn saving on or off at any time. Clear erases stored history.")
             }
             .padding(.bottom, 6)
 
             if !history.isEnabled {
-                Text("Notifications are not being saved while history is off.")
+                Text(history.entries.isEmpty
+                    ? "History is off. Turn on Save history to keep new notifications here."
+                    : "Saving is off. New notifications won't be added to history.")
                     .font(.callout)
                     .foregroundStyle(.secondary)
                     .padding(.top, 14)
@@ -497,7 +520,7 @@ private struct HistoryPage: View {
                 }
             } else {
                 HStack(spacing: 8) {
-                    Text("Stored on this Mac only.")
+                    Text("Stored on this Mac only. Clear erases stored history.")
                         .font(.caption2)
                         .foregroundStyle(.tertiary)
                     Spacer(minLength: 8)
@@ -532,13 +555,44 @@ private struct HistoryRow: View {
     @State private var copied = false
 
     private var isSMS: Bool { entry.kind == .sms }
+    private var copyText: String { entry.body }
+    private var detectedCode: String? {
+        isSMS ? OTPExtractor.extract(from: entry.body) : nil
+    }
 
     var body: some View {
+        HStack(alignment: .top, spacing: 10) {
+            if isSMS {
+                Button {
+                    withAnimation(.easeInOut(duration: 0.15)) { expanded.toggle() }
+                } label: {
+                    rowContent
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("\(entry.title). \(entry.detail)")
+                .accessibilityHint(expanded ? "Collapse the message" : "Expand to read the full message")
+            } else {
+                rowContent
+            }
+            VStack(alignment: .trailing, spacing: 6) {
+                Text(timestamp)
+                    .font(.caption.monospacedDigit())
+                    .foregroundStyle(.tertiary)
+                if isSMS {
+                    copyChip
+                }
+            }
+        }
+        .padding(.vertical, 2)
+    }
+
+    private var rowContent: some View {
         HStack(alignment: .top, spacing: 10) {
             Image(systemName: symbol)
                 .font(.system(size: 13))
                 .foregroundStyle(.secondary)
                 .padding(.top, 2)
+                .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(entry.title)
                     .font(.callout.weight(.medium))
@@ -551,23 +605,9 @@ private struct HistoryRow: View {
                 }
             }
             Spacer(minLength: 8)
-            VStack(alignment: .trailing, spacing: 6) {
-                Text(timestamp)
-                    .font(.caption.monospacedDigit())
-                    .foregroundStyle(.tertiary)
-                if isSMS {
-                    copyChip
-                }
-            }
         }
-        .padding(.vertical, 2)
         .contentShape(Rectangle())
-        .onTapGesture {
-            guard isSMS else { return }
-            withAnimation(.easeInOut(duration: 0.15)) { expanded.toggle() }
-        }
-        .accessibilityElement(children: .combine)
-        .accessibilityHint(isSMS ? "Tap to read the full message" : "")
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private var symbol: String {
@@ -591,17 +631,10 @@ private struct HistoryRow: View {
             ", " + entry.date.formatted(.dateTime.hour().minute())
     }
 
-    /// The code the banner would have detected, or nil for plain messages.
-    private var detectedCode: String? {
-        let source = entry.body.isEmpty ? entry.detail : entry.body
-        return OTPExtractor.extract(from: source)
-    }
-
     private var copyChip: some View {
         Button {
-            let text = detectedCode ?? (entry.body.isEmpty ? entry.detail : entry.body)
             NSPasteboard.general.clearContents()
-            NSPasteboard.general.setString(text, forType: .string)
+            NSPasteboard.general.setString(copyText, forType: .string)
             copied = true
             Task {
                 try? await Task.sleep(nanoseconds: 1_600_000_000)
@@ -613,6 +646,8 @@ private struct HistoryRow: View {
         }
         .buttonStyle(.bordered)
         .controlSize(.regular)
+        .disabled(copyText.isEmpty)
+        .accessibilityLabel(detectedCode != nil ? "Copy code" : "Copy message")
         .help("Copy to the clipboard")
     }
 }

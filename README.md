@@ -21,6 +21,12 @@ your Wi-Fi network.
   permission only when you turn it on
 - **One-tap OTP copy**: code-like messages get a `Copy code` action, detected
   entirely on-device; tapping copies the code to the Mac's clipboard
+- **Notification history** *(opt-in)*: received calls, texts, and test pings
+  are kept in a local archive on the Mac, so a missed banner or code can be
+  recovered later. Tap an SMS entry to read the full message, and use
+  `Copy code` or `Copy message` to copy it again. History stays on this Mac
+  only; saving is off by default, can be turned on or off at any time, and
+  clicking **Clear** erases stored history
 - **One-scan pairing**: the Mac shows a QR code, the phone scans it, done
   (manual address entry stays available)
 - **Self-updating apps**: both apps check GitHub for new releases and update
@@ -97,6 +103,12 @@ are excluded from Android backup.
 Delivery is best-effort. Each event is one POST with a 4-second timeout
 and no retry. If the Mac is asleep, or the Wi-Fi blip lasts longer than
 that, the call or text is dropped.
+
+Notification history is opt-in and stored locally on the Mac in
+`~/Library/Application Support/CallBridge/history.json` with user-only
+permissions (capped at the newest 200 entries). Saving starts off; turning
+it off pauses new entries, and stored entries remain until you click
+**Clear**. History is never sent anywhere.
 
 Updates are signed. The Mac updater verifies an Ed25519 signature over
 the archive before installing anything, and refuses archives that do not

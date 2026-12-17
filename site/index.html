@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>CallBridge · rings in your pocket, lands on your Mac</title>
-  <meta name="description" content="CallBridge turns incoming calls and texts on your Android into native macOS notifications. One HTTP POST over your own Wi-Fi. No account, no cloud, nothing stored.">
+  <meta name="description" content="CallBridge turns incoming calls and texts on your Android into native macOS notifications. One HTTP POST over your own Wi-Fi. No account, no cloud; nothing leaves your Wi-Fi.">
   <meta name="theme-color" content="#f4f1e8">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="canonical" href="https://callbridge.pushkaraj.me/">
@@ -68,7 +68,7 @@
     <p class="lede">
       CallBridge turns your Android's incoming calls and texts into native
       macOS notifications. One HTTP POST across your own Wi-Fi.
-      No account. No cloud. Nothing stored.
+      No account. No cloud. Nothing leaves your Wi-Fi.
     </p>
     <div class="cta-row">
       <a class="button" href="#download"><svg aria-hidden="true"><use href="#apple"/></svg> Download for Mac</a>
@@ -205,7 +205,9 @@ HTTP/1.1 <span class="ok">200 OK</span>
           SMS forwarding is a switch, and it starts off. Leave it off and
           CallBridge never reads a message. Turn it on and any text
           containing a code gets a <b>Copy code</b> button on your Mac.
-          One tap copies it. Nothing is logged.
+          One tap copies it. Recent calls and texts can be kept on this Mac
+          only so you can recover a code later; saving starts off, can be
+          turned on or off anytime, and clicking <b>Clear</b> erases stored history.
         </p>
         <div class="switch-demo">
           <span class="switch-label">Forward SMS</span>
@@ -247,6 +249,10 @@ HTTP/1.1 <span class="ok">200 OK</span>
           <div>
             <dt>Transport</dt>
             <dd>Plain HTTP, like the traffic between your printer and your Mac. Fine on a network you trust; the wrong tool for a café.</dd>
+          </div>
+          <div>
+            <dt>History</dt>
+            <dd>Recent calls and texts (newest 200) can stay on your Mac so a missed code can be copied again. Saving starts off; stored entries remain until you click Clear.</dd>
           </div>
           <div>
             <dt>Codebase</dt>
