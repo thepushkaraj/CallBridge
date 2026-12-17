@@ -4,10 +4,10 @@
 
 const repo = "thepushkaraj/CallBridge";
 const fallback = {
-  version: "0.4.2",
-  apk: "https://github.com/thepushkaraj/CallBridge/releases/download/v0.4.2/CallBridge-v0.4.2.apk",
-  zip: "https://github.com/thepushkaraj/CallBridge/releases/download/v0.4.2/CallBridge-macOS.zip",
-  notes: "https://github.com/thepushkaraj/CallBridge/releases/tag/v0.4.2",
+  version: "0.5.0",
+  apk: "https://github.com/thepushkaraj/CallBridge/releases/download/v0.5.0/CallBridge-v0.5.0.apk",
+  zip: "https://github.com/thepushkaraj/CallBridge/releases/download/v0.5.0/CallBridge-macOS.zip",
+  notes: "https://github.com/thepushkaraj/CallBridge/releases/tag/v0.5.0",
 };
 
 function applyRelease(version, apk, zip, notes, apkName) {
