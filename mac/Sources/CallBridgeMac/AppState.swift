@@ -233,7 +233,7 @@ final class AppState: ObservableObject {
         case "sms":
             title = "SMS"
             let sender = [call.caller, call.number].filter { !$0.isEmpty }.joined(separator: " · ")
-            detail = sender.isEmpty ? call.body : sender + " — " + call.body
+            detail = [sender, call.body].filter { !$0.isEmpty }.joined(separator: " — ")
         case "test":
             title = "Test received"
             detail = call.device.isEmpty ? "phone" : call.device
