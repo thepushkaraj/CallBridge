@@ -108,7 +108,7 @@ function stageSwitch() {
 function stageReveals() {
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const targets = document.querySelectorAll(
-    ".arrivals-copy, .arrivals-stage, .how > h2, .moves li, .wire-copy, .terminal, .sms-copy, .sms-stage, .limits-inner, .download > h2, .dl-cards"
+    ".arrivals-copy, .arrivals-stage, .how > h2, .moves li, .wire-copy, .terminal, .sms-copy, .sms-stage, .limits-inner, .download > h2, .dl-cards, .install"
   );
   targets.forEach((el) => el.classList.add("reveal"));
   if (reduced || !("IntersectionObserver" in window)) {

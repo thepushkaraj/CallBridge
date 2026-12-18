@@ -58,6 +58,34 @@ QR scanning runs entirely on the phone.
 - Both devices on the same Wi-Fi network
 - Swift 5.9+ toolchain to *build* the Mac app (users of a release don't need it)
 
+## Install
+
+Download the latest builds from the [releases page](https://github.com/thepushkaraj/CallBridge/releases/latest).
+
+### macOS
+
+1. Open `CallBridge-macOS.zip` and drag **CallBridge** onto **Applications**.
+2. Open **CallBridge** from Applications. macOS says it cannot verify the
+   developer, because there is no paid Apple Developer account behind the
+   app. Click **Done**.
+3. Go to **System Settings → Privacy & Security**, scroll down, and click
+   **Open Anyway** next to CallBridge. You do this once.
+4. When macOS asks whether CallBridge may accept incoming network
+   connections, click **Allow**. If that prompt is denied, the phone cannot
+   reach the Mac.
+
+### Android
+
+1. Open the downloaded APK. Android asks to allow installs from your browser
+   the first time; allow it, then tap **Install**. If Play Protect warns
+   because the app did not come from the Play Store, tap **More details →
+   Install anyway**.
+2. Open **CallBridge** and grant the phone-state permission when asked.
+
+CallBridge is open source (MIT), and the APK is signed with the project's
+release key. It runs entirely on your phone and your Wi-Fi; nothing is sent
+to any server. See [Security model](#security-model).
+
 ## Setup (from source)
 
 ### 1. Mac: build and open the app
@@ -120,8 +148,8 @@ are held as repository secrets and never ship with the apps.
 
 Prebuilt binaries are attached to every [GitHub release](https://github.com/thepushkaraj/CallBridge/releases):
 
-- **Android**: `CallBridge-vX.Y.Z.apk`: sideload it (Android asks to allow installs from your browser once)
-- **macOS**: `CallBridge-macOS.zip`. Unzip, drag to Applications. The first launch needs one approval (the app is not Apple-notarized): double-click it once. If macOS blocks it, choose **Done**, then open **System Settings → Privacy & Security** and click **Allow Anyway** next to the CallBridge message. This is only needed once. macOS also asks to accept incoming network connections. Choose **Allow**. If that prompt is denied, the phone cannot reach the Mac.
+- **Android**: `CallBridge-vX.Y.Z.apk`: sideload it (see [Install](#install))
+- **macOS**: `CallBridge-macOS.zip`: unzip, drag to Applications, and approve once (see [Install](#install))
 
 Already installed? The app checks GitHub on launch and offers the update in-app, or use **Check for updates** in the app. ([latest release](https://github.com/thepushkaraj/CallBridge/releases/latest)) One-time note: if you installed the v0.3.0 **Android** APK, uninstall it once before installing v0.3.1 or newer (the app switched to its permanent release signature in v0.3.1).
 

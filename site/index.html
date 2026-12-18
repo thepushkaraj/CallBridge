@@ -273,7 +273,7 @@ HTTP/1.1 <span class="ok">200 OK</span>
             <span class="dl-ver">v<span data-version>0.5.0</span></span>
           </div>
           <p class="dl-file mono">CallBridge-macOS.zip</p>
-          <p>Unzip, drag to Applications. First launch asks for one approval (we don't pay Apple for notarization), then never again.</p>
+          <p>Unzip, drag to Applications, and approve once (there is no paid Apple Developer account behind it). Steps below.</p>
           <span class="dl-go">Download <svg aria-hidden="true"><use href="#arrow"/></svg></span>
         </a>
         <a class="dl-card" data-apk href="https://github.com/thepushkaraj/CallBridge/releases/latest/download/CallBridge-latest.apk">
@@ -283,9 +283,41 @@ HTTP/1.1 <span class="ok">200 OK</span>
             <span class="dl-ver">v<span data-version>0.5.0</span></span>
           </div>
           <p class="dl-file mono" data-apk-name>CallBridge-v0.5.0.apk</p>
-          <p>Sideload the APK (Android asks to allow installs from your browser once). Requires 8.0+, same Wi-Fi.</p>
+          <p>Open the downloaded APK and tap Install. Android asks to allow installs from your browser once. Steps below.</p>
           <span class="dl-go">Download <svg aria-hidden="true"><use href="#arrow"/></svg></span>
         </a>
+      </div>
+      <div class="install" aria-labelledby="install-h">
+        <h3 id="install-h">Installing, step by step.</h3>
+        <div class="install-grid">
+          <div class="install-col">
+            <div class="install-head">
+              <svg class="dl-os" aria-hidden="true"><use href="#apple"/></svg>
+              <h4>macOS</h4>
+              <span class="install-tag mono">approve once</span>
+            </div>
+            <ol class="install-steps">
+              <li>Open <code>CallBridge-macOS.zip</code> and drag <b>CallBridge</b> onto <b>Applications</b>.</li>
+              <li>Open <b>CallBridge</b>. macOS says it cannot verify the developer, because there is no paid Apple Developer account behind the app. Click <b>Done</b>.</li>
+              <li>Go to <b>System Settings › Privacy &amp; Security</b>, scroll down, and click <b>Open Anyway</b> next to CallBridge. You do this once.</li>
+              <li>When macOS asks whether CallBridge may accept incoming network connections, click <b>Allow</b>. If it is denied, your phone cannot reach the Mac.</li>
+            </ol>
+          </div>
+          <div class="install-col">
+            <div class="install-head">
+              <svg class="dl-os" aria-hidden="true"><use href="#android"/></svg>
+              <h4>Android</h4>
+              <span class="install-tag mono">open source</span>
+            </div>
+            <ol class="install-steps">
+              <li>Open the downloaded APK and tap <b>Install</b>. The first time, Android asks to allow installs from your browser.</li>
+              <li>Open <b>CallBridge</b> and grant the phone-state permission when asked. You are good to go.</li>
+            </ol>
+            <p class="install-note">
+              The APK is signed with our release key and runs entirely on your phone and your Wi-Fi; nothing goes to a server. If Play Protect warns because it did not come from the Play Store, tap <b>More details → Install anyway</b>. The <a href="https://github.com/thepushkaraj/CallBridge">source is public</a>.
+            </p>
+          </div>
+        </div>
       </div>
       <p class="dl-foot">
         Both apps update themselves after this ·
