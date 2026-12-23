@@ -39,13 +39,19 @@
 
   <!-- The banner lives where macOS puts banners. It drops once, then fades. -->
   <aside class="macos-banner" data-banner aria-hidden="true">
-    <div class="macos-banner-app">
-      <svg viewBox="0 0 108 108" aria-hidden="true"><use href="#mark"/></svg>
-      <span>CallBridge</span>
+    <button class="macos-banner-x" type="button" data-banner-close aria-label="Dismiss notification">
+      <svg viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2.5 2.5L9.5 9.5M9.5 2.5L2.5 9.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+    </button>
+    <div class="banner-main">
+      <svg class="banner-icon" viewBox="0 0 108 108" aria-hidden="true"><use href="#mark"/></svg>
+      <div class="banner-content">
+        <div class="banner-top">
+          <p class="macos-banner-title">Incoming call</p>
+          <time>now</time>
+        </div>
+        <p class="macos-banner-sub">Alex · +1 555 014 8291</p>
+      </div>
     </div>
-    <p class="macos-banner-title">Incoming call</p>
-    <p class="macos-banner-sub">Alex · +1 555 014 8291</p>
-    <button class="macos-banner-x" type="button" data-banner-close aria-label="Dismiss notification">×</button>
   </aside>
 
   <header class="bar">
@@ -95,24 +101,37 @@
       </div>
       <div class="arrivals-stage" aria-hidden="true">
         <article class="banner banner-call">
-          <div class="banner-app">
-            <svg viewBox="0 0 108 108"><use href="#mark"/></svg>
-            <span>CallBridge</span>
-            <time>now</time>
+          <div class="banner-main">
+            <svg class="banner-icon" viewBox="0 0 108 108"><use href="#mark"/></svg>
+            <div class="banner-content">
+              <div class="banner-top">
+                <p class="banner-title">Incoming call</p>
+                <time>now</time>
+              </div>
+              <p class="banner-sub">Alex · +1 555 014 8291</p>
+            </div>
           </div>
-          <p class="banner-title">Incoming call</p>
-          <p class="banner-sub">Alex · +1 555 014 8291</p>
         </article>
-        <article class="banner banner-sms">
-          <div class="banner-app">
-            <svg viewBox="0 0 108 108"><use href="#mark"/></svg>
-            <span>CallBridge</span>
-            <time>now</time>
-          </div>
-          <p class="banner-title">SMS from Alex</p>
-          <p class="banner-sub">Your verification code is 482913. It expires in 10 minutes.</p>
-          <button class="chip" type="button" data-copy="482913">Copy code</button>
-        </article>
+        <div class="banner-wrap">
+          <span class="banner-close" aria-hidden="true">
+            <svg viewBox="0 0 12 12" fill="none"><path d="M2.5 2.5L9.5 9.5M9.5 2.5L2.5 9.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          </span>
+          <article class="banner banner-sms banner--expanded">
+            <div class="banner-main">
+              <svg class="banner-icon" viewBox="0 0 108 108"><use href="#mark"/></svg>
+              <div class="banner-content">
+                <div class="banner-top">
+                  <p class="banner-title">SMS from Alex</p>
+                  <time>now</time>
+                </div>
+                <p class="banner-sub">Your verification code is <strong class="otp">482913</strong>.<br>It expires in 10 minutes.</p>
+              </div>
+            </div>
+            <div class="banner-actions">
+              <button class="chip" type="button" data-copy="482913">Copy code</button>
+            </div>
+          </article>
+        </div>
       </div>
     </section>
 
@@ -218,16 +237,26 @@ HTTP/1.1 <span class="ok">200 OK</span>
         </div>
       </div>
       <div class="sms-stage" aria-hidden="true">
-        <article class="banner banner-wide">
-          <div class="banner-app">
-            <svg viewBox="0 0 108 108"><use href="#mark"/></svg>
-            <span>CallBridge</span>
-            <time>now</time>
-          </div>
-          <p class="banner-title">SMS from Chase (94043)</p>
-          <p class="banner-sub">482913 is your code for CallBridge. It expires in 10 minutes.</p>
-          <button class="chip" type="button" data-copy="482913">Copy code</button>
-        </article>
+        <div class="banner-wrap banner-wrap--wide">
+          <span class="banner-close" aria-hidden="true">
+            <svg viewBox="0 0 12 12" fill="none"><path d="M2.5 2.5L9.5 9.5M9.5 2.5L2.5 9.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          </span>
+          <article class="banner banner-wide banner--expanded">
+            <div class="banner-main">
+              <svg class="banner-icon" viewBox="0 0 108 108"><use href="#mark"/></svg>
+              <div class="banner-content">
+                <div class="banner-top">
+                  <p class="banner-title">SMS from Chase (94043)</p>
+                  <time>now</time>
+                </div>
+                <p class="banner-sub"><strong class="otp">482913</strong> is your code for CallBridge.<br>It expires in 10 minutes.</p>
+              </div>
+            </div>
+            <div class="banner-actions">
+              <button class="chip" type="button" data-copy="482913">Copy code</button>
+            </div>
+          </article>
+        </div>
         <p class="try-it"><svg width="13" height="13" viewBox="0 0 14 14" aria-hidden="true"><use href="#arrow"/></svg> go on, press it. that one really copies</p>
       </div>
     </section>
